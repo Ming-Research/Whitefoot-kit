@@ -35,7 +35,7 @@ workflow = "fast.yml"
 # The owner's own machine, the self-hosted runner 14900k, for the Linux tests: an agent waits for this workflow each
 # time it asks for tests, and that machine keeps the checkout and the downloaded release between runs. The macOS job
 # stays on GitHub's macos-15, since the owner's machine is Linux.
-runner = "14900k"
+runners = ["14900k"]
 # The input of fast.yml that the engine gives the named tests' budget in; fast.yml has its own default for an empty one.
 budget_input = "budget_seconds"
 # fast.yml gives each job 20 minutes; a run not complete in 25 is cancelled.
@@ -45,7 +45,7 @@ too_long = "25m"
 # Every check a merge needs, run once before the merge: the tests of `make check` on both hosts and the guide's checks
 # on Linux. The same file checks every push but those to the engine's branches.
 workflows = ["check.yml"]
-runner = "github"
+runners = ["github"]
 too_long = "1h"
 
 # The kit merges its pull requests with a merge commit, as all of them so far: a project's submodule may point at a
