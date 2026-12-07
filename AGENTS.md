@@ -41,12 +41,10 @@ the trial set covers; it stays within its length limit.
 
 All checks run in CI ([check.yml](.github/workflows/check.yml)), never on a
 developer's machine: the tests of `make check` (`mk-check`, `ci-check`) on
-Linux and macOS, and on Linux the guide's checks (`doc-check`,
-`doc-check-fixtures`) with the newest release of Whitefoot's `main`. A newer
-release that rejects an example turns the check red even before the guide
-follows that change. Each test is a target in `TESTS` of the Makefile, which
-CI runs by itself; [fast.yml](.github/workflows/fast.yml) runs only the tests
-it is given.
+Linux and macOS. On Linux, `mk-check` also downloads and checks the newest
+release of Whitefoot's `main`. Each test is a target in `TESTS` of the
+Makefile, which CI runs by itself; [fast.yml](.github/workflows/fast.yml) runs
+only the tests it is given.
 
 ## Keeping the guide current
 

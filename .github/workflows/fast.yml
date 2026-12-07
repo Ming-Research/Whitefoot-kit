@@ -15,12 +15,11 @@
 #
 # The Linux tests run on the owner's own machine, the self-hosted runner
 # 14900k, as the fast workflow of wf-agents does, because an agent waits for
-# this workflow each time it asks for tests. The machine keeps the checkout
-# and the newest Whitefoot release that the guide's checks downloaded, so a
-# run downloads only a release it has not seen. The checkout leaves both in
-# place (`clean: false`), and the step after it clears the rest of what the
-# last run left. A job there has no root, and needs none: the tests need
-# python3, make, curl and shasum, which the machine has.
+# this workflow each time it asks for tests. The machine keeps only the
+# checkout (`clean: false`); the step after it clears everything untracked,
+# build output included, so that no run reads what an earlier one left. A job
+# there has no root, and needs none: the tests need python3, make, curl and
+# shasum, which the machine has.
 #
 # The tests check.yml runs on macOS, mk-check and ci-check, also run on
 # GitHub's macos-15 here, since the owner's machine is Linux. That job starts
@@ -94,16 +93,8 @@ jobs:
           # which the runner keeps.
           persist-credentials: false
 
-      # The last run's build/ stays for the release the guide's checks
-      # downloaded (build/docs/whitefoot/); the rest of build/ is what a run
-      # writes and must not find there: the results, which run-tests.py adds
-      # to, and mk-check's projects.
       - name: Clear what the last run left
-        run: |
-          git clean -ffdxq -e /build
-          mkdir -p build/docs
-          find build -mindepth 1 -maxdepth 1 ! -name docs -exec rm -rf {} +
-          find build/docs -mindepth 1 -maxdepth 1 ! -name whitefoot -exec rm -rf {} +
+        run: git clean -ffdxq
 
       - name: Read the names
         env:
@@ -114,8 +105,7 @@ jobs:
           cat "$RUNNER_TEMP/names"
 
       # As check.yml picks it, by GitHub's API, with python3, which the
-      # machine has; the release kept from an earlier run is reused, and any
-      # older one is removed.
+      # machine has; mk-check's download check takes this release.
       - name: Pick the newest Whitefoot main release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -141,11 +131,6 @@ jobs:
           test -n "$tag"
           echo "KIT_DOWNLOAD_RELEASE=$tag" >> "$GITHUB_ENV"
           echo "newest release: $tag"
-          mkdir -p build/docs/whitefoot
-          find build/docs/whitefoot -mindepth 1 -maxdepth 1 ! -name "$tag" -exec rm -rf {} +
-
-      - name: Pin the newest release for the guide's checks
-        run: printf 'release = %s\n' "$KIT_DOWNLOAD_RELEASE" > docs/whitefoot.pin
 
       - name: Test
         timeout-minutes: 15

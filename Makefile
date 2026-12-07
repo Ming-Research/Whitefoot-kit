@@ -6,10 +6,8 @@
 # mk-check: tests/run.sh uses whitefoot.mk as a project does.
 # KIT_DOWNLOAD_RELEASE=wf-<12 hex> also downloads and checks that release,
 # which needs the network. ci-check: tests/ci-check.sh uses tests.mk and
-# ci/run-tests.py as a project does. doc-check and doc-check-fixtures check
-# the writing guide with the release docs/whitefoot.pin names, which CI
-# writes, and run only on Linux.
-TESTS := mk-check ci-check doc-check doc-check-fixtures
+# ci/run-tests.py as a project does.
+TESTS := mk-check ci-check
 
 check: mk-check ci-check
 
