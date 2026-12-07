@@ -219,8 +219,7 @@ check "the language package preserves nested interface paths" "$(cat "$language_
 first_item=$(awk '/^## Read first/{s=1;next} /^2\. /{s=0} s' "$kit/README.md")
 manual_path=$(printf '%s\n' "$first_item" | grep -o '`[^`]*`' | head -n 1 | tr -d '`')
 manual_in() { [ -f "$1/$manual_path" ] && echo yes || echo no; }
-check "the reading list's first item is the language manual" \
-  "$(printf '%s' "$first_item" | tr '\n' ' ' | grep -c 'docs/manual/README.md')" 1
+check "the reading list's first item names the language manual first" "$manual_path" docs/manual/README.md
 # The fake release above has a language package without the manual, so the
 # judgment must say no; a directory that holds the manual shows it can say yes.
 check "the reading list's manual is absent from a language package without it" \
