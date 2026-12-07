@@ -9,8 +9,8 @@ this kit is what you work with.
 ## Read first
 
 1. The language manual, `docs/manual/README.md` (in Chinese; read it first).
-   If the release's language directory has no `docs/manual/`, the release
-   predates the manual: skip this item.
+   If the release's language directory has no `docs/manual/`, its package was
+   built before the manual was packed in: skip this item.
 2. The standard library's interfaces, `lib/std/<module>/module.wfm`, with the
    module list in `lib/std/modules.wfg`. Every host function, type and
    signature you call is declared there; never guess a name.
