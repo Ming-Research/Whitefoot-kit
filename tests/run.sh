@@ -6,7 +6,8 @@
 # their checksums, the optional language package and failed-download cleanup,
 # the reuse of a downloaded compiler, and the rebuild after a pin move. It also
 # checks that the README's reading list names the language manual first, and
-# that the test for the manual's presence says no for a package without it.
+# that its test for the manual's presence says no for a package without it and
+# yes for a directory that holds it.
 # With KIT_DOWNLOAD_RELEASE=wf-<12 hex> it also downloads that real
 # release, which needs the network. Every check prints PASS or FAIL; the
 # script exits 1 when one failed.
