@@ -316,6 +316,13 @@ check "a missing release names its dispatch command" \
 check "a failed download leaves no compiler" \
   "$([ -e "$project/build/whitefoot/wf-exp-999999999999/whitefootc" ] && echo present || echo absent)" absent
 
+# The reading list's first item names the language manual; the newest release's
+# language package must hold the path that item names (below).
+first_item=$(awk '/^## Read first/{s=1;next} /^2\. /{s=0} s' "$kit/README.md")
+manual_path=$(printf '%s\n' "$first_item" | grep -o '`[^`]*`' | head -n 1 | tr -d '`')
+check "the reading list's first item is the language manual" \
+  "$(printf '%s' "$first_item" | tr '\n' ' ' | grep -c 'docs/manual/README.md')" 1
+
 if [ -n "${KIT_DOWNLOAD_RELEASE:-}" ]; then
   pin "release = $KIT_DOWNLOAD_RELEASE\n"
   check "make compiler downloads and checks $KIT_DOWNLOAD_RELEASE" "$(run compiler)" 0
@@ -328,6 +335,10 @@ if [ -n "${KIT_DOWNLOAD_RELEASE:-}" ]; then
     check "the real release's language package contains its specification" \
       "$([ -f "$project/build/whitefoot/$KIT_DOWNLOAD_RELEASE/language/spec/kernel-spec.md" ] && echo yes || echo no)" yes
   fi
+  # Outside the branch above: a release without a language package fails here too,
+  # not silently. An empty manual_path names a directory, which is not a file.
+  check "the real release's language package holds the manual the reading list names" \
+    "$([ -f "$project/build/whitefoot/$KIT_DOWNLOAD_RELEASE/language/$manual_path" ] && echo yes || echo no)" yes
 fi
 
 [ "$failures" = 0 ] || { echo "$failures check(s) failed"; exit 1; }
