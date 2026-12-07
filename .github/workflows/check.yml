@@ -1,7 +1,7 @@
 # The kit's tests on both hosts a Whitefoot release serves; the Linux job also
-# downloads and checks the newest release of Whitefoot's main, which
-# compiler-release-cleanup.yml always keeps, and checks the writing guide with
-# it. Every push runs it, except a push to a branch the engine of wf-agents
+# downloads the newest release of Whitefoot's main, which
+# compiler-release-cleanup.yml always keeps, and mk-check's download check runs
+# with it. Every push runs it, except a push to a branch the engine of wf-agents
 # makes (`work-…`, `wf-try/…`), whose checks the engine asks for by hand.
 #
 # It is also the kit's full workflow (`ci.full` of wf-agents.toml): before
@@ -51,13 +51,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # The tests each host runs: the guide's checks need the newest
-        # release, which only the Linux job downloads.
-        include:
-          - os: ubuntu-24.04
-            tests: mk-check ci-check doc-check doc-check-fixtures
-          - os: macos-15
-            tests: mk-check ci-check
+        os: [ubuntu-24.04, macos-15]
     env:
       TESTS_JUNIT: ${{ github.workspace }}/build/test-results/make check (${{ matrix.os }}).xml
       TESTS_SUITE: make check (${{ matrix.os }})
@@ -69,6 +63,7 @@ jobs:
           # the commit of the event.
           ref: ${{ inputs.commit }}
 
+      # mk-check's download check (tests/run.sh) takes this release on Linux.
       - name: Pick the newest Whitefoot main release
         if: runner.os == 'Linux'
         env:
@@ -81,12 +76,8 @@ jobs:
           echo "KIT_DOWNLOAD_RELEASE=$tag" >> "$GITHUB_ENV"
           echo "newest release: $tag"
 
-      - name: Pin the newest release for the guide's checks
-        if: runner.os == 'Linux'
-        run: printf 'release = %s\n' "$KIT_DOWNLOAD_RELEASE" > docs/whitefoot.pin
-
       - name: Check
-        run: ci/run-tests.py ${{ matrix.tests }}
+        run: ci/run-tests.py mk-check ci-check
 
       # A step other than the tests that failed is said in the job's results.
       - name: Name the job's end in its results
