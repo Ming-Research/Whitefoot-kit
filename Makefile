@@ -7,7 +7,7 @@
 # KIT_DOWNLOAD_RELEASE=wf-<12 hex> also downloads and checks that release,
 # which needs the network. ci-check: tests/ci-check.sh uses tests.mk and
 # ci/run-tests.py as a project does.
-TESTS := mk-check ci-check
+TESTS := mk-check ci-check doc-check doc-check-fixtures
 
 check: mk-check ci-check
 
