@@ -2,22 +2,26 @@
 
 What an agent needs to write programs in
 [Whitefoot](https://github.com/Ming-Research/Whitefoot): how to get the
-compiler, and where the language's definition and the standard library's
-interfaces are. Whitefoot itself is the language and its compiler; this kit is
-what you work with.
+compiler, and where the language's definition, its manual and the standard
+library's interfaces are. Whitefoot itself is the language and its compiler;
+this kit is what you work with.
 
 ## Read first
 
-1. The standard library's interfaces, `lib/std/<module>/module.wfm`, with the
+1. The language manual, `docs/manual/README.md` (in Chinese; read it first).
+   If the release's language directory has no `docs/manual/`, the release
+   predates the manual: skip this item.
+2. The standard library's interfaces, `lib/std/<module>/module.wfm`, with the
    module list in `lib/std/modules.wfg`. Every host function, type and
    signature you call is declared there; never guess a name.
-2. The specification, `spec/kernel-spec.md`, which defines the language. Look
+3. The specification, `spec/kernel-spec.md`, which defines the language. Look
    up a rule there when a rejection names it, such as `error[GRAM-9]`, or when
    a rejection does not lead you to the form you need.
 
 After `make compiler`, the specification and standard-library interfaces are
 in `build/whitefoot/<release>/language/`, at the same commit as the compiler:
-`spec/kernel-spec.md`, `lib/std/<module>/module.wfm` and `lib/std/modules.wfg`.
+`spec/kernel-spec.md`, `lib/std/<module>/module.wfm` and `lib/std/modules.wfg`,
+and the manual in `docs/manual/` when the release has one.
 Including `whitefoot.mk` exports `WHITEFOOT_LANGUAGE` pointing to this directory.
 Read these files for your pinned release, never another version.
 
