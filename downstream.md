@@ -151,11 +151,10 @@ engine of wf-agents ask for a test by one name.
   machine.
 - `fast.yml` runs on the owner's machine, the self-hosted runner `14900k`
   (`runs-on: [self-hosted, 14900k]`), because an agent waits for it each time
-  it asks for tests. The machine keeps each runner's checkout between runs:
-  the checkout leaves what the last run built (`clean: false`), a step after
-  it clears the rest with `git clean -ffdxq -e <what it keeps>`, and the
-  results under `build/test-results/` are removed, since `run-tests.py` adds
-  to them. A job there has no root: it runs `make toolchain-check`, never
+  it asks for tests. The machine keeps only the checkout (`clean: false`): a
+  step after it clears everything untracked, `build/` included, with
+  `git clean -ffdxq`, so no run reads what an earlier one left. A job there
+  has no root: it runs `make toolchain-check`, never
   `make toolchain`, and sets up only a tool the machine lacks, under the
   runner's own directories. A test that needs root, `sudo` or a device only
   root can make runs in a job of the same workflow on GitHub's
