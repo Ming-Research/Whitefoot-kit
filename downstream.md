@@ -47,8 +47,9 @@ is its own. The decisions behind them are Whitefoot's
 The pinned Whitefoot commit defines the language. After `make compiler`,
 `build/whitefoot/<release>/language/` contains the normative specification
 `spec/kernel-spec.md`, the standard library's interfaces
-`lib/std/<module>/module.wfm` and its module list `lib/std/modules.wfg`, all
-at the same commit as the compiler. Including `whitefoot.mk` exports
+`lib/std/<module>/module.wfm` and its module list `lib/std/modules.wfg`, and
+the language manual `docs/manual/` when the release has one, all at the same
+commit as the compiler. Including `whitefoot.mk` exports
 `WHITEFOOT_LANGUAGE` pointing to this directory.
 
 Releases older than `wf-5dd90db143b1` carry no language package. Read the
