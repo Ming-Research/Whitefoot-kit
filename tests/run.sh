@@ -4,7 +4,10 @@
 # override, the default goal, and the download against local fake
 # releases (RELEASES=file://...): its checks of the archive, the manifest and
 # their checksums, the optional language package and failed-download cleanup,
-# the reuse of a downloaded compiler, and the rebuild after a pin move.
+# the reuse of a downloaded compiler, and the rebuild after a pin move. It also
+# checks that the README's reading list names the language manual first, and
+# that its test for the manual's presence says no for a package without it and
+# yes for a directory that holds it.
 # With KIT_DOWNLOAD_RELEASE=wf-<12 hex> it also downloads that real
 # release, which needs the network. Every check prints PASS or FAIL; the
 # script exits 1 when one failed.
@@ -210,6 +213,20 @@ check "the language package unpacks the specification" "$(cat "$language_dir/spe
 check "the language package unpacks the standard-library module graph" "$(cat "$language_dir/lib/std/modules.wfg")" "modules wf-181818181818"
 check "the language package unpacks a standard-library interface" "$(cat "$language_dir/lib/std/io/module.wfm")" "io wf-181818181818"
 check "the language package preserves nested interface paths" "$(cat "$language_dir/lib/std/collections/vector/module.wfm")" "vector wf-181818181818"
+# The reading list's first item names the language manual. manual_in gives yes
+# when a language directory holds the path that item names, no otherwise. It is
+# used for the newest release's package below, and here for two stand-ins.
+first_item=$(awk '/^## Read first/{s=1;next} /^2\. /{s=0} s' "$kit/README.md")
+manual_path=$(printf '%s\n' "$first_item" | grep -o '`[^`]*`' | head -n 1 | tr -d '`')
+manual_in() { [ -f "$1/$manual_path" ] && echo yes || echo no; }
+check "the reading list's first item names the language manual first" "$manual_path" docs/manual/README.md
+# The fake release above has a language package without the manual, so the
+# judgment must say no; a directory that holds the manual shows it can say yes.
+check "the reading list's manual is absent from a language package without it" \
+  "$(manual_in "$language_dir")" no
+mkdir -p "$project/control/docs/manual"
+: > "$project/control/docs/manual/README.md"
+check "the same judgment finds a manual where one is" "$(manual_in "$project/control")" yes
 check "WHITEFOOT_LANGUAGE exports the language directory to recipes" \
   "$(make --no-print-directory -C "$project" print-language)" "$language_dir"
 
@@ -328,6 +345,10 @@ if [ -n "${KIT_DOWNLOAD_RELEASE:-}" ]; then
     check "the real release's language package contains its specification" \
       "$([ -f "$project/build/whitefoot/$KIT_DOWNLOAD_RELEASE/language/spec/kernel-spec.md" ] && echo yes || echo no)" yes
   fi
+  # Outside the branch above: a release without a language package fails here too,
+  # not silently.
+  check "the real release's language package holds the manual the reading list names" \
+    "$(manual_in "$project/build/whitefoot/$KIT_DOWNLOAD_RELEASE/language")" yes
 fi
 
 [ "$failures" = 0 ] || { echo "$failures check(s) failed"; exit 1; }
