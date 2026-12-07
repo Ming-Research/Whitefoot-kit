@@ -5,7 +5,7 @@
 # principle or a decision of the kit makes principles/ or decisions/ under it, in the tree's format.
 tree = "design/"
 
-# AGENTS.md, the kit's instructions for the agents that work on it: what the kit is for and what lives in it.
+# AGENTS.md, the kit's instructions for the agents that work on it: what lives in the kit and how its checks run.
 [files.guide]
 path = "AGENTS.md"
 
