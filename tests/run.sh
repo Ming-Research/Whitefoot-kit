@@ -4,7 +4,8 @@
 # override, the default goal, and the download against local fake
 # releases (RELEASES=file://...): its checks of the archive, the manifest and
 # their checksums, the optional language package and failed-download cleanup,
-# the reuse of a downloaded compiler, and the rebuild after a pin move.
+# the reuse of a downloaded compiler, and the rebuild after a pin move. It also
+# checks that the README's reading list names the language manual first.
 # With KIT_DOWNLOAD_RELEASE=wf-<12 hex> it also downloads that real
 # release, which needs the network. Every check prints PASS or FAIL; the
 # script exits 1 when one failed.
