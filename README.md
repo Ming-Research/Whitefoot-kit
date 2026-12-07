@@ -1,23 +1,19 @@
 # Whitefoot-kit
 
-Everything an agent needs to write programs in
+What an agent needs to write programs in
 [Whitefoot](https://github.com/Ming-Research/Whitefoot): how to get the
-compiler, the writing guide, and where the language's definition and the
-standard library's interfaces are. Whitefoot itself is the language and its
-compiler; this kit is what you work with.
+compiler, and where the language's definition and the standard library's
+interfaces are. Whitefoot itself is the language and its compiler; this kit is
+what you work with.
 
 ## Read first
 
-1. [docs/writing.md](docs/writing.md), the writing guide. Read it whole
-   before writing code: the syntax every program needs, how to design a
-   sequential and a concurrent program, and the behavior the compiler accepts
-   but that is wrong or slow.
-2. The standard library's interfaces, `lib/std/<module>/module.wfm`, with the
+1. The standard library's interfaces, `lib/std/<module>/module.wfm`, with the
    module list in `lib/std/modules.wfg`. Every host function, type and
    signature you call is declared there; never guess a name.
-3. The specification, `spec/kernel-spec.md`, which defines the language. Look
-   up a rule there when the guide cites it in brackets, such as `[GRAM-9]`,
-   or when the guide does not cover what you need.
+2. The specification, `spec/kernel-spec.md`, which defines the language. Look
+   up a rule there when a rejection names it, such as `error[GRAM-9]`, or when
+   a rejection does not lead you to the form you need.
 
 After `make compiler`, the specification and standard-library interfaces are
 in `build/whitefoot/<release>/language/`, at the same commit as the compiler:
@@ -47,8 +43,7 @@ the same command for `lib/std/modules.wfg` and each
   `--stack-ledger` for frames and recursion depth.
 - A rejection names a rule, such as `error[GRAM-9]`, marks the source and
   often gives a `mechanical_fix`. Apply it, then look up the rule in the
-  specification if it is unclear. The guide's section "When the compiler
-  says…" lists rejections whose text does not lead to the fix.
+  specification if it is unclear.
 - Builds, tests and measurements run in your project's CI, not on a
   developer's machine.
 
@@ -79,13 +74,13 @@ kit leaves the project's default goal as it was. [downstream.md](downstream.md)
 gives the rules for the pin, trying an unmerged Whitefoot change and upgrading
 Whitefoot.
 
-## When the guide or a rejection did not help
+## When a rejection did not help
 
 If you had to search the specification for a common form, or a rejection
 did not lead you to the correct form, report it: projects on the owner's
 status board file a request into the Whitefoot-kit project, with the source
 you wrote, the compiler's output and the form that was accepted. The kit
-either adds it to the guide or asks Whitefoot to improve the diagnostic.
+asks Whitefoot to improve the diagnostic or the language.
 
 ## License
 

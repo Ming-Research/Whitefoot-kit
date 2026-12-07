@@ -49,8 +49,7 @@ The pinned Whitefoot commit defines the language. After `make compiler`,
 `spec/kernel-spec.md`, the standard library's interfaces
 `lib/std/<module>/module.wfm` and its module list `lib/std/modules.wfg`, all
 at the same commit as the compiler. Including `whitefoot.mk` exports
-`WHITEFOOT_LANGUAGE` pointing to this directory. The writing guide is this
-kit's [docs/writing.md](docs/writing.md).
+`WHITEFOOT_LANGUAGE` pointing to this directory.
 
 Releases older than `wf-5dd90db143b1` carry no language package. Read the
 language in the Whitefoot repository at the `commit` field of
