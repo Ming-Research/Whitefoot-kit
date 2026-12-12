@@ -4,7 +4,7 @@ The rules every project written in Whitefoot follows to build with the
 Whitefoot compiler: Snowghost-wf, Halo-wf and Firn-wf, and any later one. A
 project's AGENTS.md links here instead of repeating them, and keeps only what
 is its own. The decisions behind them are Whitefoot's
-[downstream releases](https://github.com/Ming-Research/Whitefoot/blob/main/design/compiler/downstream-releases.md).
+[downstream releases](https://github.com/Ming-Research/Whitefoot/blob/main/design/decisions/development/releases.md).
 
 ## The pin
 
@@ -182,10 +182,10 @@ Whitefoot. For each project:
    standard library's interfaces, and the compiler's diagnostics.
 4. Adapt the project to the new language and compiler without weakening any
    check.
-5. Run the project's CI (`make check`). When the compiler's code generation
-   changed, compare the project's benchmarks built with the old and the new
-   compiler on the 14900K through CI, with the benchmark command the
-   project's AGENTS.md names, and report the difference with the upgrade.
+5. Run the project's CI (`make check`). The upgrade requires no separate
+   benchmark. If a performance task calls for a comparison, follow the
+   project's `AGENTS.md` to run its benchmarks in CI with the old and new
+   compilers. Report the difference in that task.
 6. Open the pull request naming both Whitefoot commits, both specification
    versions and every change the project needed.
 
