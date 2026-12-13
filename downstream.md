@@ -30,7 +30,7 @@ is its own. The decisions behind them are Whitefoot's
   - A CI job on a hosted runner runs `make toolchain` before it builds. That
     installs the major from apt.llvm.org and makes it `/usr/bin/clang` and
     `ld.lld`.
-  - A host that keeps its own toolchain, such as the shared 14900K runner,
+  - A local build that already has the right toolchain
     runs `make toolchain-check`, which refuses another major.
   - A release from before Whitefoot pinned its LLVM names no major, and any
     clang passes. Moving the pin to a release with another major moves the
@@ -146,45 +146,27 @@ engine of wf-agents ask for a test by one name.
   input `budget_seconds` is the budget of the named tests; where it is empty,
   a variable at the top of the workflow gives the default. The Test step and
   the job each have a `timeout-minutes` of their own, longer than the budget,
-  so a stuck script still ends. The job that only merges the JUnit files,
-  where there is one, runs on GitHub's `ubuntu-24.04`, not on the owner's
-  machine.
-- For local builds, keep the work's compiler cache between runs. Use
-  `make toolchain-check` on the owner's machine. On a GitHub runner use
-  `make toolchain`. A test that needs root runs only on GitHub.
-  `fast.yml` runs only by dispatch. An engine request supplies `runner`,
-  the self-hosted label or `github` for Ubuntu 24.04.
+  so a stuck script still ends. Use a separate job to merge JUnit files
+  when more than one job runs tests.
 - The project's `wf-agents.toml` declares these workflows, its tests and its
   heavy commands to the engine; `project.test_names` says that a test is
   named by its target.
 
 ## Share the compiler cache
 
-List the local runner first and `github` second in `ci.fast.runners`.
-For a new project, keep the same test step and JUnit output for both
-runners. After the engine has picked a runner, the fast job can start
-like this. A self-hosted runner keeps only the compiler records in its
-own checkout. A project that already keeps a directory for each work
-can use that instead.
+Set `runners = ["github"]` in both `[ci.fast]` and `[ci.full]`. Run the
+fast tests in a fresh checkout and restore only the compiler records.
 
 ```yaml
-runs-on: ${{ inputs.runner == 'github' && 'ubuntu-24.04' || fromJSON(format('["self-hosted","{0}"]', inputs.runner)) }}
+runs-on: ubuntu-24.04
 steps:
   - uses: actions/checkout@v4
     with:
       ref: ${{ inputs.commit }}
       submodules: true
-      clean: false
       persist-credentials: false
-  - if: runner.environment == 'self-hosted'
-    run: |
-      git clean -ffdxq -e /build/whitefoot-cache/
-      git submodule foreach --quiet --recursive git clean -ffdxq
-      make toolchain-check
-  - if: runner.environment == 'github-hosted'
-    uses: ./whitefoot-kit/ci/compiler-cache
-  - if: runner.environment == 'github-hosted'
-    run: make toolchain
+  - uses: ./whitefoot-kit/ci/compiler-cache
+  - run: make toolchain
 ```
 
 Use the same cache action in the default branch's hosted build before
