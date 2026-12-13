@@ -1,0 +1,54 @@
+name: tmp-whitefoot-cache
+on:
+  push:
+    branches: [codex/ci-reuse]
+    paths: [.github/workflows/tmp-whitefoot-cache.yml]
+permissions:
+  contents: read
+env:
+  WHITEFOOT_CACHE: ${{ github.workspace }}/build/whitefoot-cache
+jobs:
+  cold:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: Ming-Research/Halo-wf
+          ref: e7215b0ba221d5ee49487fa688e3b9a7e3991014
+          submodules: true
+          persist-credentials: false
+      - run: make toolchain
+      - name: Name the snapshot
+        id: inputs
+        env:
+          MAIN_PUSH: 'false'
+        run: bash whitefoot-kit/ci/compiler-cache/key.sh
+      - name: Build and test
+        run: |
+          time make prebuild TEST_NAME=double-text
+          make double-text
+          du -sh build/whitefoot-cache
+      - uses: actions/cache/save@v4
+        with:
+          path: build/whitefoot-cache
+          key: ${{ steps.inputs.outputs.key }}
+  warm:
+    needs: cold
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: Ming-Research/Halo-wf
+          ref: e7215b0ba221d5ee49487fa688e3b9a7e3991014
+          submodules: true
+          persist-credentials: false
+      - run: make toolchain
+      - uses: ./whitefoot-kit/ci/compiler-cache
+      - run: test -d build/whitefoot-cache
+      - name: Build and test
+        run: |
+          time make prebuild TEST_NAME=double-text
+          make double-text
+          du -sh build/whitefoot-cache
