@@ -302,10 +302,11 @@ fake_clang 18.1.3
 check "a release that names no LLVM accepts any clang" "$(local_run toolchain-check HOST_CLANG="$project/clang")" 0
 check "a release that names no LLVM skips installation" "$(local_run toolchain)" 0
 check "a compiler override skips installation" "$(local_run toolchain WHITEFOOTC=/bin/echo)" 0
-if bash "$kit/ci/install-llvm.sh" '22-dev' > "$project/last.log" 2>&1; then
-  check "an invalid LLVM major stops installation" 0 1
-else
-  check "a bad major is refused before calling apt" "$(grep -c 'Invalid LLVM major' "$project/last.log")" 1
+if [ "$asset" = whitefootc-linux-x86_64.tar.gz ]; then
+  release wf-abcabcabcabc abcabcabcabc0000000000000000000000000000 "" 22-dev
+  pin 'release = wf-abcabcabcabc\n'
+  check "an invalid LLVM major stops installation" "$(local_run toolchain)" 2
+  check "the installer receives the release's major" "$(grep -c 'Invalid LLVM major: 22-dev' "$project/last.log")" 1
 fi
 release wf-161616161616 1616161616160000000000000000000000000000 "" 22
 pin 'release = wf-161616161616\n'

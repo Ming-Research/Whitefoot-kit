@@ -91,7 +91,7 @@ toolchain-check: $(PINNED_WHITEFOOTC)
 toolchain: $(PINNED_WHITEFOOTC)
 	@major=$(RELEASE_LLVM) || $(RELEASE_LLVM_UNREADABLE); \
 	if [ -z "$$major" ]; then echo "$(RELEASE) names no LLVM major for $(HOST); nothing to install"; exit 0; fi; \
-	bash "$(WHITEFOOT_KIT_DIR)ci/install-llvm.sh" "$major"
+	bash "$(WHITEFOOT_KIT_DIR)ci/install-llvm.sh" "$$major"
 endif
 
 $(PIN):
