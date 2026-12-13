@@ -300,6 +300,13 @@ release wf-151515151515 1515151515150000000000000000000000000000
 pin 'release = wf-151515151515\n'
 fake_clang 18.1.3
 check "a release that names no LLVM accepts any clang" "$(local_run toolchain-check HOST_CLANG="$project/clang")" 0
+check "a release that names no LLVM skips installation" "$(local_run toolchain)" 0
+check "a compiler override skips installation" "$(local_run toolchain WHITEFOOTC=/bin/echo)" 0
+if bash "$kit/ci/install-llvm.sh" '22-dev' > "$project/last.log" 2>&1; then
+  check "an invalid LLVM major stops installation" 0 1
+else
+  check "a bad major is refused before calling apt" "$(grep -c 'Invalid LLVM major' "$project/last.log")" 1
+fi
 release wf-161616161616 1616161616160000000000000000000000000000 "" 22
 pin 'release = wf-161616161616\n'
 fake_clang 22.1.8
