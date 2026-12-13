@@ -149,20 +149,43 @@ engine of wf-agents ask for a test by one name.
   so a stuck script still ends. The job that only merges the JUnit files,
   where there is one, runs on GitHub's `ubuntu-24.04`, not on the owner's
   machine.
-- `fast.yml` runs on the owner's machine, the self-hosted runner `14900k`
-  (`runs-on: [self-hosted, 14900k]`), because an agent waits for it each time
-  it asks for tests. The machine keeps each runner's checkout between runs
-  (`clean: false`), and a step after it clears everything untracked with
-  `git clean -ffdxq`, build output included, so that no run reads what an
-  earlier one left. A job there has no root: it runs `make toolchain-check`, never
-  `make toolchain`, and sets up only a tool the machine lacks, under the
-  runner's own directories. A test that needs root, `sudo` or a device only
-  root can make runs in a job of the same workflow on GitHub's
-  `ubuntu-24.04`. `fast.yml` never runs on a pull request: the repositories
-  are public, and that would run anyone's code on the owner's machine.
+- For local builds, keep the work's compiler cache between runs. Use
+  `make toolchain-check` on the owner's machine. On a GitHub runner use
+  `make toolchain`. A test that needs root runs only on GitHub.
+  `fast.yml` runs only by dispatch. An engine request supplies `runner`,
+  the self-hosted label or `github` for Ubuntu 24.04.
 - The project's `wf-agents.toml` declares these workflows, its tests and its
   heavy commands to the engine; `project.test_names` says that a test is
   named by its target.
+
+## Share the compiler cache
+
+List the local runner first and `github` second in `ci.fast.runners`.
+Use the same job for both and keep its test names, budget and JUnit results.
+On GitHub, after checkout with submodules, add the following step to
+the job that builds the program on a default-branch push and to the fast
+job before compilation. New projects can use the checked-out kit directly.
+
+```yaml
+- uses: ./whitefoot-kit/ci/compiler-cache
+  if: runner.environment == 'github-hosted'
+```
+
+The default path is `build/whitefoot-cache`. Give this directory to
+`whitefootc --cache`. Set `path` for other directories, one per line.
+Keep compiler downloads, binaries, test results and machine settings out
+of the cache. Use one writer for each set of paths. If the full check
+uses different build options, use a separate main push job with `warm`
+set to the make targets of the fast build. It builds only on a miss.
+A repository that checks out older kit revisions can use the action at
+a fixed commit of Ming-Research/Whitefoot-kit instead.
+
+Only a successful default-branch push job saves records. A dispatch
+on that same branch only reads. For a given platform, compiler pin and
+set of paths, a change in Whitefoot sources, C inputs, makefiles or
+submodule revisions gives the build a new key. On a miss the action
+restores the latest compatible archive, if any. The compiler checks the
+contents before reuse. A missing archive leaves a normal cold build.
 
 ## Upgrading Whitefoot
 
