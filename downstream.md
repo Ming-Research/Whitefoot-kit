@@ -161,22 +161,42 @@ engine of wf-agents ask for a test by one name.
 ## Share the compiler cache
 
 List the local runner first and `github` second in `ci.fast.runners`.
-Use the same job for both and keep its test names, budget and JUnit results.
-On GitHub, after checkout with submodules, add the following step to
-the job that builds the program on a default-branch push and to the fast
-job before compilation. New projects can use the checked-out kit directly.
+For a new project, keep the same test step and JUnit output for both
+runners. After the engine has picked a runner, the fast job can start
+like this. A self-hosted runner keeps only the compiler records in its
+own checkout. A project that already keeps a directory for each work
+can use that instead.
 
 ```yaml
-- uses: ./whitefoot-kit/ci/compiler-cache
-  if: runner.environment == 'github-hosted'
+runs-on: ${{ inputs.runner == 'github' && 'ubuntu-24.04' || fromJSON(format('["self-hosted","{0}"]', inputs.runner)) }}
+steps:
+  - uses: actions/checkout@v4
+    with:
+      ref: ${{ inputs.commit }}
+      submodules: true
+      clean: false
+      persist-credentials: false
+  - if: runner.environment == 'self-hosted'
+    run: |
+      git clean -ffdxq -e /build/whitefoot-cache/
+      git submodule foreach --quiet --recursive git clean -ffdxq
+      make toolchain-check
+  - if: runner.environment == 'github-hosted'
+    uses: ./whitefoot-kit/ci/compiler-cache
+  - if: runner.environment == 'github-hosted'
+    run: make toolchain
 ```
+
+Use the same cache action in the default branch's hosted build before
+its normal compilation. For a fast build with a separate make target,
+pass the target as `warm` in a push job instead. Dispatches and pull
+requests never write the shared cache.
 
 The default path is `build/whitefoot-cache`. Give this directory to
 `whitefootc --cache`. Set `path` for other directories, one per line.
-Keep compiler downloads, binaries, test results and machine settings out
-of the cache. Use one writer for each set of paths. If the full check
-uses different build options, use a separate main push job with `warm`
-set to the make targets of the fast build. It builds only on a miss.
+Keep compiler downloads, test results and machine settings out of the
+cache. Use one writer for each set of paths. A warm job runs its make
+targets only on a miss.
 A repository that checks out older kit revisions can use the action at
 a fixed commit of Ming-Research/Whitefoot-kit instead.
 
