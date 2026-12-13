@@ -33,6 +33,7 @@
 # file leaves the project's default goal as it would be without it.
 
 # The project's default goal is restored at the end of this file.
+WHITEFOOT_KIT_DIR := $(dir $(lastword $(MAKEFILE_LIST)))
 WHITEFOOT_KIT_GOAL := $(.DEFAULT_GOAL)
 
 PY ?= python3
@@ -90,11 +91,7 @@ toolchain-check: $(PINNED_WHITEFOOTC)
 toolchain: $(PINNED_WHITEFOOTC)
 	@major=$(RELEASE_LLVM) || $(RELEASE_LLVM_UNREADABLE); \
 	if [ -z "$$major" ]; then echo "$(RELEASE) names no LLVM major for $(HOST); nothing to install"; exit 0; fi; \
-	curl -fsSL --retry 3 -o $(BUILD)/llvm.sh https://apt.llvm.org/llvm.sh \
-		&& sudo bash $(BUILD)/llvm.sh $$major \
-		&& sudo ln -sf /usr/bin/clang-$$major /usr/bin/clang \
-		&& sudo ln -sf /usr/bin/ld.lld-$$major /usr/bin/ld.lld \
-		&& echo "LLVM $$major is $(HOST_CLANG): $$($(HOST_CLANG) --version | head -n 1)"
+	bash "$(WHITEFOOT_KIT_DIR)ci/install-llvm.sh" "$$major"
 endif
 
 $(PIN):

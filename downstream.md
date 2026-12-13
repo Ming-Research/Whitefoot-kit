@@ -28,8 +28,10 @@ is its own. The decisions behind them are Whitefoot's
   refuse them: clang 22 refuses the `llvm.coro.end` of a compiler built
   against clang 18.
   - A CI job on a hosted runner runs `make toolchain` before it builds. That
-    installs the major from apt.llvm.org and makes it `/usr/bin/clang` and
-    `ld.lld`.
+    uses the matching `/usr/bin/clang-<major>` and `ld.lld-<major>` when both
+    are present. Otherwise it installs Clang and LLD with their required
+    dependencies from apt.llvm.org and Ubuntu. It points `/usr/bin/clang`
+    and `/usr/bin/ld.lld` at the two tools.
   - A local build that already has the right toolchain
     runs `make toolchain-check`, which refuses another major.
   - A release from before Whitefoot pinned its LLVM names no major, and any
