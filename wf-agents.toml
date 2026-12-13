@@ -31,10 +31,7 @@ expected = []
 [ci.fast]
 # Runs only the tests it is given, each on Linux and on macOS where check.yml runs it there.
 workflow = "fast.yml"
-# The owner's own machine, the self-hosted runner 14900k, for the Linux tests: an agent waits for this workflow each
-# time it asks for tests, and that machine keeps only the checkout between runs. The macOS job stays on GitHub's
-# macos-15, since the owner's machine is Linux.
-runners = ["14900k"]
+runners = ["github"]
 # The input of fast.yml that the engine gives the named tests' budget in; fast.yml has its own default for an empty one.
 budget_input = "budget_seconds"
 # fast.yml gives each job 20 minutes; a run not complete in 25 is cancelled.

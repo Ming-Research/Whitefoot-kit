@@ -1,0 +1,47 @@
+name: Whitefoot compiler cache
+description: Restore the compiler's records and let a successful default-branch push publish them.
+inputs:
+  path:
+    description: Compiler cache directories relative to the checkout, one per line.
+    default: build/whitefoot-cache
+  warm:
+    description: Make targets to populate a separate cache on a main push. Omit in a job that already builds.
+    default: ''
+runs:
+  using: composite
+  steps:
+    - name: Identify the compiler and the tracked inputs
+      id: inputs
+      shell: bash
+      env:
+        MAIN_PUSH: ${{ github.event_name == 'push' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
+      run: bash "$GITHUB_ACTION_PATH/key.sh"
+
+    # Save only at the end of a successful push job. An engine request on
+    # main can check out a work's commit and must only ever restore.
+    - name: Keep the default branch's build
+      if: steps.inputs.outputs.publish == 'true'
+      id: main
+      uses: actions/cache@v4
+      with:
+        path: ${{ inputs.path }}
+        key: ${{ steps.inputs.outputs.key }}
+        restore-keys: ${{ steps.inputs.outputs.prefix }}
+
+    - name: Read the default branch's build
+      if: steps.inputs.outputs.publish != 'true'
+      uses: actions/cache/restore@v4
+      with:
+        path: ${{ inputs.path }}
+        key: ${{ steps.inputs.outputs.key }}
+        restore-keys: ${{ steps.inputs.outputs.prefix }}
+
+    - name: Build the records the full check does not produce
+      if: inputs.warm != '' && steps.inputs.outputs.publish == 'true' && steps.main.outputs.cache-hit != 'true'
+      shell: bash
+      env:
+        TARGETS: ${{ inputs.warm }}
+      run: |
+        read -r -a targets <<< "$TARGETS"
+        make toolchain
+        make -- "${targets[@]}"

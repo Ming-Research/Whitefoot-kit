@@ -168,6 +168,42 @@ check "--end of a job whose test failed adds no error" \
 check "--end of a job that passed writes its suite" \
   "$(tests --junit "$project/g.xml" --suite job --end success) $(suites "$project/g.xml")" "0 job:0:0"
 
+# A dispatch can use main's workflow for another revision. Only the head
+# of a real push may publish. Changes to prose must not evict a warm build.
+(
+  set -eu
+  cd "$project"
+  git init -q
+  git config user.name CI
+  git config user.email ci@example.invalid
+  printf 'release = wf-000000000001\n' > whitefoot.pin
+  echo first > demo.wf
+  git add whitefoot.pin demo.wf
+  git commit -qm seed
+  cache() {
+    GITHUB_OUTPUT=/dev/stdout GITHUB_SHA=$1 MAIN_PUSH=$2 RUNNER_ARCH=X64 RUNNER_OS=Linux \
+      bash "$kit/ci/compiler-cache/key.sh"
+  }
+  head=$(git rev-parse HEAD)
+  saved=$(cache "$head" true)
+  grep -qx publish=true <<< "$saved"
+  grep -qx publish=false <<< "$(cache "$head" false)"
+  echo prose > README.md
+  git add README.md
+  git commit -qm prose
+  grep -qx publish=false <<< "$(cache "$head" true)"
+  [[ $(cache "$(git rev-parse HEAD)" true) == "$saved" ]]
+  echo changed > demo.wf
+  git commit -qam code
+  code=$(cache "$(git rev-parse HEAD)" true)
+  [[ $code != "$saved" && ${code%%$'\n'*} == ${saved%%$'\n'*} ]]
+  echo 'release = wf-000000000002' > whitefoot.pin
+  git commit -qam pin
+  changed=$(cache "$(git rev-parse HEAD)" true)
+  [[ ${changed%%$'\n'*} != ${saved%%$'\n'*} ]]
+)
+check "compiler cache separates pins, work runs and source changes" "$?" 0
+
 rm -rf "$project"
 if [ "$failures" -ne 0 ]; then
   echo "$failures check(s) failed"

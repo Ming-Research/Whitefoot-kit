@@ -30,7 +30,7 @@ is its own. The decisions behind them are Whitefoot's
   - A CI job on a hosted runner runs `make toolchain` before it builds. That
     installs the major from apt.llvm.org and makes it `/usr/bin/clang` and
     `ld.lld`.
-  - A host that keeps its own toolchain, such as the shared 14900K runner,
+  - A local build that already has the right toolchain
     runs `make toolchain-check`, which refuses another major.
   - A release from before Whitefoot pinned its LLVM names no major, and any
     clang passes. Moving the pin to a release with another major moves the
@@ -146,23 +146,48 @@ engine of wf-agents ask for a test by one name.
   input `budget_seconds` is the budget of the named tests; where it is empty,
   a variable at the top of the workflow gives the default. The Test step and
   the job each have a `timeout-minutes` of their own, longer than the budget,
-  so a stuck script still ends. The job that only merges the JUnit files,
-  where there is one, runs on GitHub's `ubuntu-24.04`, not on the owner's
-  machine.
-- `fast.yml` runs on the owner's machine, the self-hosted runner `14900k`
-  (`runs-on: [self-hosted, 14900k]`), because an agent waits for it each time
-  it asks for tests. The machine keeps each runner's checkout between runs
-  (`clean: false`), and a step after it clears everything untracked with
-  `git clean -ffdxq`, build output included, so that no run reads what an
-  earlier one left. A job there has no root: it runs `make toolchain-check`, never
-  `make toolchain`, and sets up only a tool the machine lacks, under the
-  runner's own directories. A test that needs root, `sudo` or a device only
-  root can make runs in a job of the same workflow on GitHub's
-  `ubuntu-24.04`. `fast.yml` never runs on a pull request: the repositories
-  are public, and that would run anyone's code on the owner's machine.
+  so a stuck script still ends. Use a separate job to merge JUnit files
+  when more than one job runs tests.
 - The project's `wf-agents.toml` declares these workflows, its tests and its
   heavy commands to the engine; `project.test_names` says that a test is
   named by its target.
+
+## Share the compiler cache
+
+Set `runners = ["github"]` in both `[ci.fast]` and `[ci.full]`. Run the
+fast tests in a fresh checkout and restore only the compiler records.
+
+```yaml
+runs-on: ubuntu-24.04
+steps:
+  - uses: actions/checkout@v4
+    with:
+      ref: ${{ inputs.commit }}
+      submodules: true
+      persist-credentials: false
+  - uses: ./whitefoot-kit/ci/compiler-cache
+  - run: make toolchain
+```
+
+Use the same cache action in the default branch's hosted build before
+its normal compilation. For a fast build with a separate make target,
+pass the target as `warm` in a push job instead. Dispatches and pull
+requests never write the shared cache.
+
+The default path is `build/whitefoot-cache`. Give this directory to
+`whitefootc --cache`. Set `path` for other directories, one per line.
+Keep compiler downloads, test results and machine settings out of the
+cache. Use one writer for each set of paths. A warm job runs its make
+targets only on a miss.
+A repository that checks out older kit revisions can use the action at
+a fixed commit of Ming-Research/Whitefoot-kit instead.
+
+Only a successful default-branch push job saves records. A dispatch
+on that same branch only reads. For a given platform, compiler pin and
+set of paths, a change in Whitefoot sources, C inputs, makefiles or
+submodule revisions gives the build a new key. On a miss the action
+restores the latest compatible archive, if any. The compiler checks the
+contents before reuse. A missing archive leaves a normal cold build.
 
 ## Upgrading Whitefoot
 
